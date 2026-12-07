@@ -475,6 +475,35 @@
     margin-top: 6px;
   }
 
+  /*
+   * 展开/收起的过渡（默认脚注区与 custom-footnotes-details 共用同一套 <details>）：
+   * 原生 <details> 的显隐由 content-visibility 驱动、没有高度变化过程，
+   * 这里给内容盒（::details-content，不含 summary）做 0 → auto 的高度过渡。
+   * interpolate-size 让 auto 可参与插值（Chrome 129+ / Safari 18.4+）；
+   * 不支持的浏览器会直接瞬时展开，交互与内容都不受影响，故为纯渐进增强、不引入 JS。
+   */
+  .footnotes-details {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 0.24s ease,
+        content-visibility 0.24s allow-discrete;
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footnotes-details::details-content {
+      transition: none;
+    }
+  }
+
   .footnotes {
     font-size: 0.875em;
     color: var(--remons-markdown-color-text-secondary, #57606a);

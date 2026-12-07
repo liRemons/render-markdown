@@ -1,4 +1,26 @@
-﻿/* ===== CSS 自定义属性（主题变量） ===== */
+﻿/* ===== 原生控件配色（滚动条、表单控件、选择高亮） ===== */
+/*
+ * 主题只切了 CSS 变量，浏览器自己绘制的部分（滚动条轨道/滑块、input、
+ * <details> marker、下拉箭头、文本选择底色）由 color-scheme 决定，不声明就一直是浅色。
+ * 这里的口径与下面的 html[data-theme] 严格对齐：显式深色 → dark，显式浅色 → light，
+ * 未声明主题时跟随系统偏好（与表格 thead 的兜底逻辑一致）。
+ * 声明之后无需再逐个覆盖 ::-webkit-scrollbar。
+ */
+:root {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+
+/* ===== CSS 自定义属性（主题变量） ===== */
 /* 浅色主题（默认） */
 :root,
 html[data-theme="light"] {
