@@ -1,5 +1,13 @@
 # remons-render-markdown
 
+## 2.1.1
+
+### Patch Changes
+
+- 脚注区展开/收起补高度过渡：原生 `<details>` 的显隐由 `content-visibility` 直接切换、没有过程，现给 `::details-content` 加 `block-size` 0 → auto 的过渡（依赖 `interpolate-size`，不支持的浏览器保持瞬时展开）；默认脚注区与 `footnoteItems` 的自定义脚注区共用同一套样式。
+
+  按主题声明 `color-scheme`：主题此前只切 CSS 变量，浏览器自己绘制的滚动条、表单控件、`<details>` marker、文本选择高亮在深色下仍是浅色。现随 `html[data-theme]` 同步 `color-scheme`，未挂主题时跟随系统偏好，与表格表头的兜底口径一致。
+
 ## 2.1.0
 
 ### Minor Changes
