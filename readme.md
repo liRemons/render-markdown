@@ -1,9 +1,9 @@
-# render-markdown
+# remons-render-markdown
 
-一个基于 React 的 Markdown 渲染组件，支持 GFM（GitHub Flavored Markdown）Tabs 标签、代码高亮、Mermaid 图表等功能。
+一个基于 React 的 Markdown 渲染组件：GFM、代码高亮、Mermaid 图表、Tabs 标签页、Alert 提示框、KaTeX 公式、脚注、中文首行缩进、增量渲染（流式输出）。
 
 渲染效果
-![整体渲染效果](https://remons.cn:3008/upload/md_assets/%E6%95%B4%E4%BD%93%E6%B8%B2%E6%9F%93%E6%95%88%E6%9E%9C.png)
+![整体渲染效果](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/overview.png)
 
 ## 技术方案
 
@@ -27,6 +27,11 @@
 - **Mermaid 图表**: 支持 Mermaid 语法渲染流程图、时序图等
 - **Tab 标签页**: 支持 Tab 标签页语法
 - **Alert 提示框**: 支持警告、提示等信息框
+- **公式**: KaTeX 渲染，CDN 懒加载，加载失败降级为文本
+- **脚注**: 文末折叠区、回链、业务条目（文档名 / 章节页码 / 查看全文）自定义
+- **中文首行缩进**: 全局开关，或用段首 1–3 个空格逐段控制
+- **字数统计**: 语法标记不计入，文案模板可配
+- **图片预览**: PhotoSwipe v5，支持缩放、拖拽、多图切换与排除名单
 - **目录锚点**: 从标题 token 流自动采集，无需在正文写 `[[TOC]]` 指令
 - **代码复制**: 一键复制代码块
 - **代码折叠**: 支持代码块折叠展开
@@ -448,6 +453,31 @@ function StreamingContent({ content }) {
 3. JS 动态插入的额外子节点（如 React 挂载点、收起按钮）默认会被 diff 移除；若需跨增量渲染保留，请给节点设置 `data-md-persist` 属性（见导出常量 `MD_PERSIST_ATTR`）。
 4. 被 diff 移除的节点会触发 `onNodeDiscarded`，请在此卸载挂载在其上的 React Root，避免内存泄漏。
 
+### 脚注（footnote）
+
+正文用 `[^1]` 或命名脚注 `[^note]` 引用，文末自动汇总：脚注区默认收起，`<summary>`（默认文案 `注释`，自动追加条数）兼作分隔行，不依赖 JS，每条都带回链。
+
+```markdown
+正文里的一个引用[^1]，也可以是命名脚注[^note]。
+
+[^1]: 第一条脚注。
+[^note]: 命名脚注同样支持多段（续行缩进四格）。
+```
+
+业务方要填充条目内容时传 `footnoteItems`（`[n - 1]` 对应正文 `[^n]`，未被引用的数组项不显示），点击「查看全文」走 `onFootnotePreview`；标题需要自定义聚合口径（如「5 处引用 · 2 篇文档」）时用 `footnoteSummary` 覆盖默认文案。
+
+![脚注渲染图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/footnote.png)
+
+### 中文首行缩进（paragraphIndent）
+
+`paragraphIndent` 打开后正文与引用块段落 `text-indent: 2em`，列表 / 表格 / 代码块 / 脚注条目已排除；**非初始化语义**，改值立即生效。
+
+要「有的段落缩进、有的顶格」时不必开全局开关：**段首写 1–3 个空格**的那一段缩进，不写空格就顶格，逐段生效。4 个及以上仍是 CommonMark 的缩进式代码块，不会被当作段落。旧版的段尾 `{.md-indent}` / `{.md-no-indent}` 标记仍兼容。
+
+![首行缩进对比图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/paragraph-indent.png)
+
+编辑器侧（`remons-markdown-editor`）对应 Tab / Shift-Tab 增删这 2 个空格，回车分段并继承当前段缩进。
+
 ### 关于语法
 
 #### mermaid 图表
@@ -459,11 +489,12 @@ title: 图表标题
 ......... 图表内容
 ```
 
-- 折叠图
-![mermaid 渲染图](https://remons.cn:3008/upload/md_assets/mermaid%20%E7%BC%A9%E7%95%A5%E5%9B%BE.png)
+- 折叠态
+![mermaid 折叠态](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/mermaid-collapsed.png)
 
-- 缩略图
-![mermaid 渲染图](https://remons.cn:3008/upload/md_assets/mermaid%20%E5%B1%95%E5%BC%80%E5%9B%BE.png)
+- 展开态
+![mermaid 展开态](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/mermaid-expanded.png)
+
 #### Tabs 标签页
 
 依赖于 `@mdit/plugin-tab` 插件，参考 [mdit-plugin-tab](https://mdit-plugins.github.io/zh/tab.html) 的文档。
@@ -471,21 +502,22 @@ title: 图表标题
 
 语法示例：
 
-```markdown
+````markdown
 :::markdown-tabs
 
 @tab:active tab1
     ```javascript
-        console.log('Hello');
+    console.log('Hello');
     ```
 
-@tab tab2 
+@tab tab2
     ```typescript
-        console.log('World');
+    console.log('World');
     ```
 :::
-```
-![tabs 渲染图](https://remons.cn:3008/upload/md_assets/tabs.png)
+````
+
+![tabs 渲染图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/tabs.png)
 
 #### Alert 提示框
 
@@ -496,7 +528,7 @@ title: 图表标题
 > 我是一个警告信息
 ```
 
-![alert 渲染图](https://remons.cn:3008/upload/md_assets/alert.png)
+![alert 渲染图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/alert.png)
 
 #### MermaidChart 组件（推荐）/ renderMermaid 方法（已废弃）
 

@@ -9,7 +9,7 @@ import RenderMarkdown, {
   type ThemeMode,
   type AnchorItem,
 } from '../index';
-import { SAMPLE_MD, STREAM_MD, UNSAFE_MD, VALIDATE_LINK_MD, CIRCLED_MD, MERMAID_DOWNLOAD_MD, FOOTNOTE_MD, RESIDUE_CASES } from './content';
+import { SAMPLE_MD, STREAM_MD, UNSAFE_MD, VALIDATE_LINK_MD, CIRCLED_MD, MERMAID_DOWNLOAD_MD, FOOTNOTE_MD, PARAGRAPH_INDENT_MD, RESIDUE_CASES } from './content';
 import python from 'highlight.js/lib/languages/python';
 import go from 'highlight.js/lib/languages/go';
 import './demo.less';
@@ -620,6 +620,28 @@ graph LR
       <FootnoteDemo />
 
       <ResidueDemo />
+
+      <section className="demo-section">
+        <h2 className="demo-sectionTitle">13. 中文首行缩进（paragraphIndent）</h2>
+        <p className="demo-desc">
+          <code>paragraphIndent</code> 打开后正文与引用块段落 <code>text-indent: 2em</code>，
+          列表 / 表格 / 代码块 / 脚注条目不受影响。<strong>非初始化语义</strong>，改值立即生效。
+          段首写 1–3 个空格的那一段会单独缩进，不写空格就顶格，逐段可选；4 个及以上仍是标准缩进式代码块。
+          旧版的段尾 <code>{'{.md-indent}'}</code> / <code>{'{.md-no-indent}'}</code> 标记仍兼容，但源码里已经不需要了。
+          <br />
+          编辑器侧对应能力见 <code>remons-markdown-editor</code>：Tab / Shift-Tab 增删这 2 个空格，回车分段并继承缩进。
+        </p>
+        <div className="demo-grid demo-grid--2">
+          <div className="demo-card">
+            <h3 className="demo-cardTitle">不传 paragraphIndent：按段首空格逐段决定</h3>
+            <RenderMarkdown content={PARAGRAPH_INDENT_MD} enableMermaid={false} />
+          </div>
+          <div className="demo-card">
+            <h3 className="demo-cardTitle">paragraphIndent=true：全部段落缩进</h3>
+            <RenderMarkdown content={PARAGRAPH_INDENT_MD} paragraphIndent enableMermaid={false} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
