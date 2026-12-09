@@ -3,7 +3,7 @@
 一个基于 React 的 Markdown 渲染组件：GFM、代码高亮、Mermaid 图表、Tabs 标签页、Alert 提示框、KaTeX 公式、脚注、中文首行缩进、增量渲染（流式输出）。
 
 渲染效果
-![整体渲染效果](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/overview.png)
+![整体渲染效果](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/overview.png)
 
 ## 技术方案
 
@@ -466,7 +466,7 @@ function StreamingContent({ content }) {
 
 业务方要填充条目内容时传 `footnoteItems`（`[n - 1]` 对应正文 `[^n]`，未被引用的数组项不显示），点击「查看全文」走 `onFootnotePreview`；标题需要自定义聚合口径（如「5 处引用 · 2 篇文档」）时用 `footnoteSummary` 覆盖默认文案。
 
-![脚注渲染图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/footnote.png)
+![脚注渲染图](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/footnote.png)
 
 ### 中文首行缩进（paragraphIndent）
 
@@ -474,7 +474,7 @@ function StreamingContent({ content }) {
 
 要「有的段落缩进、有的顶格」时不必开全局开关：**段首写 1–3 个空格**的那一段缩进，不写空格就顶格，逐段生效。4 个及以上仍是 CommonMark 的缩进式代码块，不会被当作段落。旧版的段尾 `{.md-indent}` / `{.md-no-indent}` 标记仍兼容。
 
-![首行缩进对比图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/paragraph-indent.png)
+![首行缩进对比图](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/paragraph-indent.png)
 
 编辑器侧（`remons-markdown-editor`）对应 Tab / Shift-Tab 增删这 2 个空格，回车分段并继承当前段缩进。
 
@@ -490,10 +490,10 @@ title: 图表标题
 ```
 
 - 折叠态
-![mermaid 折叠态](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/mermaid-collapsed.png)
+![mermaid 折叠态](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/mermaid-collapsed.png)
 
 - 展开态
-![mermaid 展开态](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/mermaid-expanded.png)
+![mermaid 展开态](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/mermaid-expanded.png)
 
 #### Tabs 标签页
 
@@ -517,7 +517,7 @@ title: 图表标题
 :::
 ````
 
-![tabs 渲染图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/tabs.png)
+![tabs 渲染图](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/tabs.png)
 
 #### Alert 提示框
 
@@ -528,7 +528,7 @@ title: 图表标题
 > 我是一个警告信息
 ```
 
-![alert 渲染图](https://raw.githubusercontent.com/liRemons/render-markdown/master/docs/readme/alert.png)
+![alert 渲染图](https://cdn.jsdelivr.net/gh/liRemons/render-markdown@5bb5f91/docs/readme/alert.png)
 
 #### MermaidChart 组件（推荐）/ renderMermaid 方法（已废弃）
 
