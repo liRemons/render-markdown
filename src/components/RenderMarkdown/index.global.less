@@ -116,6 +116,39 @@
     }
   }
 
+  /*
+   * 中文排版首行缩进（paragraphIndent，默认关）：
+   * 只作用于正文与引用块里的段落；列表、表格、脚注条目本来就该平齐，用 :not() 排掉。
+   * 首行缩进和段间距在中文排版里通常二选一，所以缩进打开时段间距收一档。
+   * 单个段落要反悔：给它加 md-no-indent（容器或原生 HTML 都可以），清零覆盖。
+   */
+  &.is-paragraph-indent {
+    .markdown-html {
+      p:not(li p):not(td p):not(th p):not(.footnotes p) {
+        text-indent: 2em;
+        margin-bottom: 4px;
+      }
+
+      /* 反悔规则必须带上同一串 :not()，否则特异性（0,4,1）压不过上面那条（0,4,2）的
+         `:not(.footnotes p)`，段落会照旧缩进 */
+      p.md-no-indent:not(li p):not(td p):not(th p):not(.footnotes p),
+      .md-no-indent p {
+        text-indent: 0;
+      }
+    }
+  }
+
+  /*
+   * 段级开关（与文档级独立）：段末写 `{.md-indent}` / `{.md-no-indent}`，
+   * 由 paragraph-indent 插件剥掉标记并挂 class，所以文档级没开也能单段缩进。
+   */
+  .markdown-html {
+    p.md-indent,
+    .md-indent p {
+      text-indent: 2em;
+    }
+  }
+
   ul,
   ol {
     margin: 0 0 10px;

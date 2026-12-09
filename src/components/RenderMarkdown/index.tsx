@@ -431,6 +431,13 @@ export interface RenderMarkdownProps {
    */
   footnoteLabel?: string;
   /**
+   * 中文排版首行缩进（默认关）。开启后正文段落 `text-indent: 2em`，
+   * 列表 / 表格 / 代码块 / 脚注条目这些不该缩进的区块已在样式里排除；
+   * 单个段落想反悔，给它加 `md-no-indent` class（容器或原生 HTML）即可清零。
+   * 属于纯排版开关，改值立即生效，不走「初始化语义」。
+   */
+  paragraphIndent?: boolean;
+  /**
    * 业务方自定义的文末脚注条目数组，按脚注编号直接对应：
    * `[n - 1]` 对应正文里的 `[^n]`。包只按正文实际定义了的脚注渲染对应条目，
    * 未引用的数组项不会显示。
@@ -934,7 +941,7 @@ export default function RenderMarkdown(props: RenderMarkdownProps) {
     : { ref: innerDivRef, dangerouslySetInnerHTML: { __html: html } };
 
   return (
-    <div className='markdown'>
+    <div className={classnames('markdown', props.paragraphIndent && 'is-paragraph-indent')}>
       {showContent ? (
         <div className='markdown-html' ref={containerRef}>
           <div style={{ width: '100%' }} {...innerProps} />

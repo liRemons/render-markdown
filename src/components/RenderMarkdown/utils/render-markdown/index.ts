@@ -10,6 +10,7 @@ import markdownItFootnote from 'markdown-it-footnote';
 import { emptyTaskLists } from './empty-task-lists';
 import { circledNumbers } from './circled-numbers';
 import { footnoteCollapsible } from './render-footnote';
+import { paragraphIndentMarks } from './paragraph-indent';
 import { markUnclosedFence } from './fence-state';
 import { defaultValidateLink } from './validate-link';
 import { alertTitles, alertIcons, postProcessAlerts } from './render-alert';
@@ -206,6 +207,9 @@ async function renderMarkdown(content: string, customPlugins?: MarkdownPlugin[],
     // 带圈序号钉字体（样式见 index.global.less 的 .mdNum/.mdNumWide/.mdNumCjk）。
     // 不受 html 开关影响：产出是库自己生成的 html_inline，非用户源码里的 HTML
     .use(circledNumbers)
+    // 段末 `{.md-indent}` / `{.md-no-indent}`：剥掉标记并给段落挂 class，
+    // 支持同一篇里逐段决定首行缩进（文档级开关见 paragraphIndent）
+    .use(paragraphIndentMarks)
 
   if (katexAvailable) {
     md.use(katexPlugin, {

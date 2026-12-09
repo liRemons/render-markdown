@@ -122,6 +122,7 @@ import 'remons-render-markdown/style.css';
 | footnoteItems | Array<FootnoteItem \| null> | ❌ | - | 业务方自定义的文末脚注条目数组，`[n - 1]` 对应正文 `[^n]`；包按正文实际定义了的脚注渲染对应条目，未引用的数组项不会显示；行内编号、图标、文档名、章节/页码和预览按钮由包统一渲染 |
 | onFootnotePreview | (citation: number) => void | ❌ | - | 点击脚注行「查看全文」时触发，参数为从 1 开始的脚注编号；仅当对应条目 `previewable` 为 true 时显示按钮 |
 | footnoteSummary | ReactNode | ❌ | - | 自定义脚注区标题，覆盖默认的 `footnoteLabel（条目数）`；用于「5 处引用 · 2 篇文档」等业务聚合口径，仅使用 footnoteItems 时生效 |
+| paragraphIndent | boolean | ❌ | `false` | 中文排版首行缩进：正文与引用块段落 `text-indent: 2em`，列表 / 表格 / 代码块 / 脚注条目已排除；非初始化语义，改值立即生效。除全局开关外，**段首 1–3 个空格**的段落会单独缩进（4 个及以上仍是标准缩进式代码块），段尾 `{.md-no-indent}` / `{.md-indent}` 标记仍兼容 |
 | incremental | boolean | ❌ | `false` | 是否启用 morphdom 增量渲染 |
 | incrementalThrottleMs | number | ❌ | `16` | 增量渲染节流窗口（ms） |
 | toolbarDebounceMs | number | ❌ | `100` | content 变化后工具栏/图片/图表扫描的防抖延迟（ms） |
