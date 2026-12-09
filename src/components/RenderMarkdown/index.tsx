@@ -591,6 +591,15 @@ export default function RenderMarkdown(props: RenderMarkdownProps) {
   const innerDivRef = useRef<HTMLDivElement | null>(null);
   const preSnapshotRef = useRef<CodeBlockSnapshot | null>(null);
 
+  /*
+   * 折叠块（<details>）的展开状态保持：
+   * open 只存在于运行时（用户点了 summary），新 HTML 里从来没有这个属性。
+   * 非增量渲染每次换 content 都是 innerHTML 整体替换，节点重建后脚注区会弹回收起；
+   * 这里用 toggle（冒泡为 false，但捕获阶段能拿到）记下每块的开关状态，按序号在 patch 后回放。
+   * 增量模式由 morphdom 的 onBeforeElUpdated 负责，不再重复处理。
+   */
+  const detailsOpenRef = useRef<Record<number, boolean>>({});
+
   // 用 ref 存储最新 props，避免 useEffect 闭包陈旧问题
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -674,6 +683,40 @@ export default function RenderMarkdown(props: RenderMarkdownProps) {
   const effectiveAnchors = incremental ? incAnchors : anchors;
   // 合并两种模式的内容判断
   const showContent = incremental ? hasContent : !!html;
+
+  /*
+   * 折叠块（<details>）展开状态保持：open 只存在于运行时（用户点了 summary），
+   * 新 HTML 里从来没有这个属性。非增量渲染每次换 content 都是 innerHTML 整体替换，
+   * 节点重建后脚注区会弹回收起。这里用 toggle（不冒泡，但捕获阶段会经过祖先）记下开关状态，
+   * 按序号在下一次 patch 前回放；增量模式由 morphdom 的 onBeforeElUpdated 负责。
+   * 依赖 showContent：首帧 html 为空时宿主节点还没挂上，等内容到达后需要重新挂监听。
+   */
+  useLayoutEffect(() => {
+    const host = innerDivRef.current;
+    if (!host || incremental) return;
+    const indexOf = (el: Element) =>
+      (Array.from(host.querySelectorAll('details')) as Element[]).indexOf(el);
+    const onToggle = (e: Event) => {
+      const el = e.target as HTMLDetailsElement | null;
+      if (!el || el.tagName !== 'DETAILS') return;
+      detailsOpenRef.current[indexOf(el)] = el.open;
+    };
+    host.addEventListener('toggle', onToggle, true);
+    return () => host.removeEventListener('toggle', onToggle, true);
+  }, [incremental, showContent]);
+
+  // 回放发生在布局阶段（绘制前），避免"先收起再展开"的闪动
+  useLayoutEffect(() => {
+    const host = innerDivRef.current;
+    if (!host || incremental) return;
+    Array.from(host.querySelectorAll('details')).forEach((el, i) => {
+      const saved = detailsOpenRef.current[i];
+      if (saved === undefined) return;
+      if (saved && !el.hasAttribute('open')) el.setAttribute('open', '');
+      if (!saved && el.hasAttribute('open')) el.removeAttribute('open');
+    });
+  }, [html, incremental, showContent]);
+
 
   // 只按正文实际定义了的脚注渲染业务条目：
   // footnoteItems 可能把检索到的全部来源都传进来，但正文只引用了其中前 n 条，

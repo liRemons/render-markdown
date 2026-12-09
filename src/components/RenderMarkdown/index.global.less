@@ -509,7 +509,9 @@
     color: var(--remons-markdown-color-text-secondary, #57606a);
 
     .footnotes-list {
-      padding-left: 0;
+      /* 序号是 outside 定位的：padding-left 一旦为 0，数字就被挤到 ol 盒子外、
+         贴着容器左缘甚至被裁掉，看起来像"没有序号"；这里给标记留出空间 */
+      padding-left: 1.6em;
       margin: 0;
     }
 
@@ -518,17 +520,40 @@
       line-height: 1.4;
       font-size: 12px;
 
+      /* 序号与正文引用同色系，等宽数字避免 1. / 2. 抖动 */
+      &::marker {
+        color: var(--remons-markdown-color-text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
       p {
         font-size: 12px;
         line-height: 1.4;
       }
     }
 
-    /* 回链箭头：与引用号同色系，去掉正文链接的下划线 */
+    /* 回链箭头：方形点击区（hover 背景要是正方形，不能跟着字形宽度走），箭头在盒内居中；
+       ↑ 字形本身偏上，用 vertical-align 往下压到与正文中线齐平 */
     .footnote-backref {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 14px;
+      height: 14px;
+      /* ↑ 的字形墨迹偏上（落在 12px 行盒的上半部），靠 padding-top 把内容盒整体下压 1px，
+         让箭头墨迹的中线和盒子中线重合，而不是靠 vertical-align 硬掰整个盒子 */
+      padding-top: 2px;
       font-size: 12px;
+      line-height: 1;
+      vertical-align: -1px;
       text-decoration: none;
+      border-radius: 3px;
       color: var(--remons-markdown-color-text-primary);
+
+      &:hover {
+        background: var(--remons-markdown-color-fill-tertiary, rgba(0, 0, 0, 0.06));
+      }
     }
   }
 

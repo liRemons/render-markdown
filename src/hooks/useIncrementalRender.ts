@@ -508,6 +508,12 @@ export function useIncrementalRender({
         // 插件容器按语义 key 匹配，避免不同容器互相错配；重名 key 已在 keyIndex 中消歧
         getNodeKey: (node) => (node.nodeType === 1 ? keyIndex.get(node as Element) ?? null : null),
         onBeforeElUpdated(fromEl, toEl) {
+          /* <details> 的 open 只存在于运行时（用户点开 summary 产生），新 HTML 里永远没有该属性，
+             morphdom 属性对齐时会把旧节点上的 open 删掉——表现就是编辑脚注 / 正文时，
+             右侧已经展开的脚注区自己合上。这里把旧节点的展开状态补到新节点，diff 后保持不动。 */
+          if (fromEl.tagName === 'DETAILS' && fromEl.hasAttribute('open')) {
+            toEl.setAttribute('open', '');
+          }
           const backup = new Map<string, string>();
           for (const attr of Array.from(fromEl.attributes)) {
             if (!attr.name.startsWith('data-') || SOURCE_OWNED_DATA_ATTRS.has(attr.name)) continue;
